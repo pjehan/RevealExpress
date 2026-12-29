@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The reveal.js [zoom plugin](https://revealjs.com/zoom/) is enabled: Alt + click (Ctrl + click on Linux) zooms in on an element, and the same shortcut zooms out. The `zoomKey` and `zoomLevel` options can be set in the `revealjs` key of the configuration.
+
 ## [2.1.1] - 2026-10-14
 
 ### Fixed

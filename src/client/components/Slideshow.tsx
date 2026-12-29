@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Reveal, { type RevealApi } from 'reveal.js';
+import RevealZoom from 'reveal.js/plugin/zoom';
 import type { PublicConfig, UserMode } from '../../shared/types';
 import { fetchChapters } from '../api';
 import { escapeCodeTags } from '../chapters';
@@ -51,6 +52,7 @@ export default function Slideshow({ config, socket, mode, follow }: SlideshowPro
       newDeck = new Reveal(element, {
         history: true,
         slideNumber: true,
+        plugins: [RevealZoom],
         ...config.revealjs, // Load params from config file
       });
       await newDeck.initialize();
