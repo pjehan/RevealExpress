@@ -5,6 +5,7 @@ import type { PublicConfig, UserMode } from '../../shared/types';
 import { fetchChapters } from '../api';
 import { escapeCodeTags } from '../chapters';
 import { alignLineOffsets, keepLineHighlightsMeasured } from '../lineHighlight';
+import { useMoreInfo } from '../hooks/useMoreInfo';
 import { useQuiz } from '../hooks/useQuiz';
 import { useSlideSync } from '../hooks/useSlideSync';
 import type { AppSocket } from '../hooks/useSocket';
@@ -80,6 +81,7 @@ export default function Slideshow({ config, socket, mode, follow }: SlideshowPro
 
   useSlideSync(deck, socket, mode, follow);
   useQuiz(deck, socket, mode);
+  useMoreInfo(deck);
 
   return (
     <div className="reveal" ref={revealElement}>

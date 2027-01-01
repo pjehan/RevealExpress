@@ -3,6 +3,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 const PASSWORD = 'secret';
 const QUIZ_SLIDE = 3;
 const CODE_SLIDE = 4;
+const MORE_INFO_SLIDE = 6;
 
 async function openSlideshow(page: Page, slide = 0) {
   await page.goto(`/#/${slide}`);
@@ -36,7 +37,7 @@ test('loads chapters in alphabetical order and runs presentation scripts', async
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.getByRole('heading', { name: 'Introduction' })).toBeVisible();
   // Set by the presentation script when the "loaded" event is dispatched
-  await expect(page.locator('body')).toHaveAttribute('data-total-slides', '6');
+  await expect(page.locator('body')).toHaveAttribute('data-total-slides', '8');
 });
 
 test('asks the presenter password in a masked field', async ({ page }) => {
@@ -142,6 +143,91 @@ test('measures Prism line highlights again when a slide is displayed', async ({ 
 
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#numbered')).toHaveAttribute('data-highlighted', '2');
+});
+
+test('opens the optional content of a slide without controlling the slideshow', async ({
+  page,
+}) => {
+  await openSlideshow(page, MORE_INFO_SLIDE);
+  const dialog = page.getByRole('dialog', { name: 'Details' });
+  const open = page.getByRole('button', { name: 'En savoir plus' });
+  await expect(dialog).toBeHidden();
+
+  await open.click();
+  await expect(dialog).toBeVisible();
+  await expect(page.getByText('Optional content')).toBeVisible();
+  // Measured when the slide is displayed, then when the dialog is opened
+  await expect(page.locator('#in-dialog')).toHaveAttribute('data-highlighted', '2');
+
+  // Keys scroll or close the dialog, even when the focus is on its text
+  await page.getByText('Optional content').click();
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => dialog.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL(new RegExp(`#/${MORE_INFO_SLIDE}$`));
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.reveal')).not.toHaveClass(/overview/);
+
+  // The slideshow gets its keys back
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL(new RegExp(`#/${MORE_INFO_SLIDE + 1}$`));
+  await page.getByRole('button', { name: 'Second topic' }).click();
+  await expect(page.getByText('Second content')).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer' }).click();
+  await expect(page.getByText('Second content')).toBeHidden();
+
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.more-info-buttons button')).toHaveCount(0);
+});
+
+test('closes the optional content when following the presenter to another slide', async ({
+  browser,
+}) => {
+  const presenter = await newPage(browser);
+  const spectator = await newPage(browser);
+  await openSlideshow(presenter, MORE_INFO_SLIDE);
+  await becomePresenter(presenter);
+  await openSlideshow(spectator, MORE_INFO_SLIDE);
+  await openToolbar(spectator);
+  await spectator.locator('label.switch').click();
+  await expect(spectator.getByLabel('Auto slide')).toBeChecked();
+  await spectator.getByRole('button', { name: 'En savoir plus' }).click();
+  await expect(spectator.getByText('Optional content')).toBeVisible();
+
+  await presenter.evaluate(() => (location.hash = '#/0'));
+  await expect(spectator).toHaveURL(/#\/(0)?$/);
+  await expect(spectator.getByText('Optional content')).toBeHidden();
+});
+
+test('opens the optional content after reveal.js created the slides again', async ({ page }) => {
+  test.setTimeout(10_000);
+  await openSlideshow(page, MORE_INFO_SLIDE);
+  const open = page.getByRole('button', { name: 'En savoir plus' });
+  const close = page.getByRole('button', { name: 'Fermer' });
+  await open.click();
+  await close.click();
+
+  // reveal.js scroll view, used on narrow screens
+  await page.setViewportSize({ width: 390, height: 780 });
+  await expect(page.locator('.reveal-scroll')).toBeVisible();
+  // Changing the view may move to a neighbouring slide
+  await page
+    .locator('.scroll-page', { has: page.getByRole('heading', { name: 'Single' }) })
+    .evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+  await open.click();
+  await expect(page.getByText('Optional content')).toBeVisible();
+  await close.click();
+  await expect(page.getByText('Optional content')).toBeHidden();
+
+  await page.setViewportSize({ width: 780, height: 390 });
+  await expect(page.locator('.reveal-scroll')).toHaveCount(0);
+  await page.evaluate((slide) => (location.hash = `#/${slide}`), MORE_INFO_SLIDE);
+  await open.click();
+  await expect(page.getByText('Optional content')).toBeVisible();
+  await close.click();
+  await expect(page.getByText('Optional content')).toBeHidden();
 });
 
 test('toolbar can be used with the keyboard', async ({ page }) => {

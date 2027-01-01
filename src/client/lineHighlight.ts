@@ -26,20 +26,27 @@ export function alignLineOffsets(root: ParentNode = document) {
   });
 }
 
+/** Compute the highlights again once the code is visible */
+export function refreshLineHighlights(root: ParentNode) {
+  const lineHighlight = window.Prism?.plugins?.lineHighlight;
+  if (!lineHighlight) {
+    return;
+  }
+  root
+    .querySelectorAll<HTMLElement>('pre[data-line]')
+    .forEach((pre) => lineHighlight.highlightLines(pre)?.());
+}
+
 /**
  * Prism measures the lines when it highlights the code, but reveal.js hides the other slides, which then have
  * no height: the highlights computed at load are empty. Compute them again when a slide is displayed.
  */
 export function keepLineHighlightsMeasured(deck: RevealApi) {
   const refresh = () => {
-    const lineHighlight = window.Prism?.plugins?.lineHighlight;
-    if (!lineHighlight) {
-      return;
+    const slide = deck.getCurrentSlide();
+    if (slide) {
+      refreshLineHighlights(slide);
     }
-    deck
-      .getCurrentSlide()
-      ?.querySelectorAll<HTMLElement>('pre[data-line]')
-      .forEach((pre) => lineHighlight.highlightLines(pre)?.());
   };
   deck.on('slidechanged', refresh);
   refresh();

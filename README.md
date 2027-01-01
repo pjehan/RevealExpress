@@ -45,7 +45,25 @@ By default, you must be on the same network.
 - Presenter mode protected by a password (remembered until the browser tab is closed)
 - Quiz with live answer counters that the presenter can show or hide (hidden by default)
 
+- Optional content opened in a dialog, for the details that don't fit in a slide
+
 ### Additional features
+
+#### More information about a slide
+
+Write the optional content in a `<dialog class="more-info">` inside the slide. A button in the bottom left corner opens it, and each person opens it on their own screen:
+
+```html
+<section>
+  <h3>My slide</h3>
+  <p>The essentials.</p>
+  <dialog class="more-info" data-title="All the details">
+    <p>Content that doesn't fit in the slide.</p>
+  </dialog>
+</section>
+```
+
+`data-title` is the title of the dialog. A slide can have several dialogs: each button then shows its title.
 
 #### PrismJS
 
