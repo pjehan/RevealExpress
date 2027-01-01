@@ -4,6 +4,7 @@ const PASSWORD = 'secret';
 const QUIZ_SLIDE = 3;
 const CODE_SLIDE = 4;
 const MORE_INFO_SLIDE = 6;
+const FRAGMENTS_SLIDE = 8;
 
 async function openSlideshow(page: Page, slide = 0) {
   await page.goto(`/#/${slide}`);
@@ -37,7 +38,7 @@ test('loads chapters in alphabetical order and runs presentation scripts', async
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.getByRole('heading', { name: 'Introduction' })).toBeVisible();
   // Set by the presentation script when the "loaded" event is dispatched
-  await expect(page.locator('body')).toHaveAttribute('data-total-slides', '8');
+  await expect(page.locator('body')).toHaveAttribute('data-total-slides', '10');
 });
 
 test('asks the presenter password in a masked field', async ({ page }) => {
@@ -90,6 +91,41 @@ test('spectators follow the presenter immediately', async ({ browser }) => {
 
   await presenter.keyboard.press('ArrowRight');
   await expect(spectator).toHaveURL(/#\/2$/);
+});
+
+test('spectators follow the fragments of the presenter', async ({ browser }) => {
+  const presenter = await newPage(browser);
+  const spectator = await newPage(browser);
+  const first = spectator.locator('.fragment', { hasText: 'First step' });
+  const second = spectator.locator('.fragment', { hasText: 'Second step' });
+
+  await openSlideshow(presenter, FRAGMENTS_SLIDE);
+  await becomePresenter(presenter);
+  await presenter.getByRole('button', { name: 'Hide tools' }).click();
+  await presenter.keyboard.press('ArrowRight');
+
+  // Joining late: the steps already shown are visible
+  await openSlideshow(spectator);
+  await openToolbar(spectator);
+  await spectator.locator('label.switch').click();
+  await expect(first).toHaveClass(/visible/);
+  await expect(second).not.toHaveClass(/visible/);
+
+  await presenter.keyboard.press('ArrowRight');
+  await expect(second).toHaveClass(/visible/);
+  await presenter.keyboard.press('ArrowLeft');
+  await expect(second).not.toHaveClass(/visible/);
+  await presenter.keyboard.press('ArrowLeft');
+  await expect(first).not.toHaveClass(/visible/);
+
+  // Back from the next slide: reveal.js shows every step again
+  await presenter.keyboard.press('ArrowRight');
+  await presenter.keyboard.press('ArrowRight');
+  await presenter.keyboard.press('ArrowRight');
+  await expect(spectator).toHaveURL(new RegExp(`#/${FRAGMENTS_SLIDE + 1}$`));
+  await presenter.keyboard.press('ArrowLeft');
+  await expect(spectator).toHaveURL(new RegExp(`#/${FRAGMENTS_SLIDE}/0/1$`));
+  await expect(second).toHaveClass(/visible/);
 });
 
 test('presenter shows and hides quiz results instead of answering', async ({ browser }) => {

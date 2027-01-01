@@ -12,6 +12,8 @@ export interface PublicConfig {
 export interface SlideIndices {
   h: number;
   v: number;
+  /** Last visible fragment (-1 if they are all hidden), missing if the slide has none */
+  f?: number;
 }
 
 /** Quiz form entries as [input name, input value] pairs */

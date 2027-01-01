@@ -3,7 +3,12 @@ import type { RevealApi } from 'reveal.js';
 import type { SlideIndices, UserMode } from '../../shared/types';
 import type { AppSocket } from './useSocket';
 
-/** The presenter shares the current slide, spectators following the presenter go to the same slide */
+const SHARED_EVENTS = ['slidechanged', 'fragmentshown', 'fragmenthidden'];
+
+/**
+ * The presenter shares the current slide and its visible fragments, spectators following the presenter
+ * see the same thing
+ */
 export function useSlideSync(
   deck: RevealApi | null,
   socket: AppSocket,
@@ -16,13 +21,13 @@ export function useSlideSync(
     }
 
     const shareSlide = () => {
-      const { h, v } = deck.getIndices();
-      socket.emit('slidechanged', { h, v });
+      const { h, v, f } = deck.getIndices();
+      socket.emit('slidechanged', { h, v, f });
     };
 
     shareSlide(); // Spectators immediately go to the presenter's slide
-    deck.on('slidechanged', shareSlide);
-    return () => deck.off('slidechanged', shareSlide);
+    SHARED_EVENTS.forEach((event) => deck.on(event, shareSlide));
+    return () => SHARED_EVENTS.forEach((event) => deck.off(event, shareSlide));
   }, [deck, socket, mode]);
 
   useEffect(() => {
@@ -33,7 +38,7 @@ export function useSlideSync(
     let active = true;
     const goToSlide = (indices: SlideIndices | null) => {
       if (active && indices) {
-        deck.slide(indices.h, indices.v);
+        deck.slide(indices.h, indices.v, indices.f);
       }
     };
 

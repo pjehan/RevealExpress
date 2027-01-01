@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Spectators following the presenter now see the same fragments: only the slide changes were shared, so the audience stayed on the first step of the slide until the next one.
+
 ## [2.3.0] - 2027-01-01
 
 ### Added
