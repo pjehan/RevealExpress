@@ -73,3 +73,13 @@
     transform: rotate(180deg);
   }
 }
+
+html.reveal-print #toolbar {
+  display: none;
+}
+
+@media print {
+  #toolbar {
+    display: none;
+  }
+}

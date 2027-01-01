@@ -107,7 +107,13 @@
   }
 }
 
+html.reveal-print .reveal .more-info-buttons {
+  display: none;
+}
+
 @media print {
+  /* Higher specificity than reveal.js's paper print rule `html:not(.print-pdf) .reveal div` */
+  html:not(.print-pdf) .reveal .more-info-buttons,
   .reveal .more-info-buttons {
     display: none;
   }

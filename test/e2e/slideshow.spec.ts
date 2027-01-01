@@ -288,3 +288,41 @@ test('toolbar can be used with the keyboard', async ({ page }) => {
   await page.keyboard.press('Space');
   await expect(follow).toBeChecked();
 });
+
+test('renders all slides for PDF printing without the toolbar or more-info buttons', async ({
+  page,
+}) => {
+  await page.goto('/?print-pdf');
+  await expect(page.locator('.reveal.ready')).toBeVisible();
+  await expect(page.locator('html')).toHaveClass(/reveal-print/);
+  // All 10 slides + 2 fragment steps = 12 PDF pages
+  await expect(page.locator('.pdf-page')).toHaveCount(12);
+  await expect(page.locator('#toolbar')).toBeHidden();
+  await expect(page.locator('.more-info-buttons')).toBeHidden();
+
+  // Prism line highlights across every slide are measured once the print layout is ready
+  await expect(page.locator('#numbered')).toHaveAttribute('data-highlighted', '1');
+  await expect(page.locator('#explicit')).toHaveAttribute('data-highlighted', '1');
+  await expect(page.locator('#plain')).toHaveAttribute('data-highlighted', '1');
+
+  // Wrapper height expands to fit all PDF pages rather than clipping to one slide
+  const heights = await page.evaluate(() => ({
+    app: document.getElementById('revealexpress')!.getBoundingClientRect().height,
+    firstPage: document.querySelector('.pdf-page')!.getBoundingClientRect().height,
+  }));
+  expect(heights.app).toBeGreaterThan(heights.firstPage * 2);
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#toolbar')).toBeHidden();
+  await expect(page.locator('.more-info-buttons')).toBeHidden();
+});
+
+test('hides the toolbar and more-info buttons when printing directly', async ({ page }) => {
+  await openSlideshow(page, MORE_INFO_SLIDE);
+  await expect(page.locator('#toolbar')).toBeVisible();
+  await expect(page.locator('.more-info-buttons')).toBeVisible();
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#toolbar')).toBeHidden();
+  await expect(page.locator('.more-info-buttons')).toBeHidden();
+});

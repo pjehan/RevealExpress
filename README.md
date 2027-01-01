@@ -65,6 +65,10 @@ Write the optional content in a `<dialog class="more-info">` inside the slide. A
 
 `data-title` is the title of the dialog. A slide can have several dialogs: each button then shows its title.
 
+#### Printing / PDF export
+
+Open the slideshow with `?print-pdf` (or `?view=print`) appended to the URL to render every slide on its own page, then use your browser's print dialog to print or save as PDF.
+
 #### PrismJS
 
 You can include [PrismJS](https://prismjs.com) in your slideshow using Webpack and [babel-plugin-prismjs](https://www.npmjs.com/package/babel-plugin-prismjs).
