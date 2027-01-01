@@ -1,6 +1,6 @@
 {
   "name": "revealexpress",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Start RevealJS slideshow with ExpressJS server",
   "keywords": [
     "revealjs",
