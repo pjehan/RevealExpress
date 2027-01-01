@@ -39,15 +39,29 @@ export function refreshLineHighlights(root: ParentNode) {
 
 /**
  * Prism measures the lines when it highlights the code, but reveal.js hides the other slides, which then have
- * no height: the highlights computed at load are empty. Compute them again when a slide is displayed.
+ * no height: the highlights computed at load are empty. Compute them again when a slide is displayed,
+ * or once all slides are laid out in print view.
  */
 export function keepLineHighlightsMeasured(deck: RevealApi) {
-  const refresh = () => {
+  const refreshCurrent = () => {
     const slide = deck.getCurrentSlide();
     if (slide) {
       refreshLineHighlights(slide);
     }
   };
-  deck.on('slidechanged', refresh);
-  refresh();
+  const refreshAll = () => {
+    const slides = deck.getSlidesElement();
+    if (slides) {
+      refreshLineHighlights(slides);
+    }
+  };
+  if (deck.getConfig().view === 'print') {
+    deck.on('pdf-ready', refreshAll);
+    if (deck.getSlidesElement()?.querySelector('.pdf-page')) {
+      refreshAll();
+    }
+    return;
+  }
+  deck.on('slidechanged', refreshCurrent);
+  refreshCurrent();
 }

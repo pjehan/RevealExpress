@@ -6,6 +6,16 @@
   height: 100%;
 }
 
+html.reveal-print #revealexpress {
+  height: auto;
+}
+
+@media print {
+  #revealexpress {
+    height: auto;
+  }
+}
+
 .reveal {
   font-size: 32px;
 

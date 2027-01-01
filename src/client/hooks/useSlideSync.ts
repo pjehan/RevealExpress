@@ -16,7 +16,7 @@ export function useSlideSync(
   follow: boolean,
 ) {
   useEffect(() => {
-    if (!deck || mode !== 'presenter') {
+    if (!deck || mode !== 'presenter' || deck.getConfig().view === 'print') {
       return;
     }
 
@@ -31,7 +31,7 @@ export function useSlideSync(
   }, [deck, socket, mode]);
 
   useEffect(() => {
-    if (!deck || mode !== 'spectator' || !follow) {
+    if (!deck || mode !== 'spectator' || !follow || deck.getConfig().view === 'print') {
       return;
     }
 
